@@ -1,7 +1,7 @@
 /* =========================================================================
  *  Service Worker — يعمل تحت أي مسار (GitHub Pages subpath) لأن كل المسارات نسبية
  * ========================================================================= */
-const CACHE = 'bmas-v1.0.0';
+const CACHE = 'bmas-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -50,14 +50,26 @@ self.addEventListener('fetch', (event) => {
   // طلبات Firebase/Google تمر مباشرة للشبكة (Firestore يدير التخزين والمزامنة بنفسه)
   if (/googleapis|gstatic|firebaseio|cloudfunctions/.test(url.hostname)) return;
 
+  const isAppCode = req.mode === 'navigate' || /\.(js|css|html|json)$/.test(url.pathname);
+
+  // ملفات التطبيق: الشبكة أولاً حتى تصل التحديثات، ثم الكاش عند انقطاع الإنترنت
+  if (isAppCode) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok && url.origin === location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // بقية الملفات (خطوط، أيقونات): الكاش أولاً
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) {
-        fetch(req).then((res) => {
-          if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
-        }).catch(() => {});
-        return cached;
-      }
+      if (cached) return cached;
       return fetch(req).then((res) => {
         if (res && res.ok && url.origin === location.origin) {
           const copy = res.clone();
