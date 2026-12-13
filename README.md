@@ -69,6 +69,18 @@ python3 -m http.server 8000
 
 ## 4) الاختبارات: ما تم فعلاً وما لم يتم
 
+لتشغيل الاختبارات محلياً (اختياري، لا يحتاجها الموقع للعمل):
+
+```bash
+npm install --no-save firebase@13.5.0 jsdom
+node tests/run.mjs        # 60 تحققاً على محاكي Firestore (يتطلب firebase-tools)
+node tests/auth-contract.mjs
+node tests/dom-smoke.mjs
+```
+
+مجلد `node_modules` مستثنى من المستودع في `.gitignore` (بصيغتيه `node_modules` و`node_modules/`).
+
+
 ### تم اختباره فعلياً (60 تحققاً ناجحاً، 0 فاشل)
 شُغِّلت الاختبارات على **محاكي Firestore الرسمي** بنفس كود الخدمات المستخدم في المتصفح (بدون محاكاة لمنطق المحاسبة):
 
