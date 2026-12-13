@@ -10,10 +10,21 @@ import { nowISO } from '../utils/date.js';
 import { logAudit } from './audit.service.js';
 
 let auth = null;
+let api = null;
 let profile = null;
 let listeners = [];
 
-export function bindAuth(firebaseAuth) { auth = firebaseAuth; }
+/**
+ * ربط المصادقة بواجهة SDK الحديثة (modular).
+ * api = { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+ *         sendPasswordResetEmail, updateProfile, onAuthStateChanged }
+ * كل دالة تُستدعى بالشكل api.fn(auth, ...args) — لا تُستخدم دوال compat.
+ */
+export function bindAuth(firebaseAuth, modularApi) {
+  auth = firebaseAuth;
+  api = modularApi;
+  if (!api) throw new Error('auth API غير مهيأة');
+}
 
 export function onAuthChange(fn) {
   listeners.push(fn);
@@ -65,27 +76,32 @@ export function requirePermission(permission) {
 /* ------------------------------- الدخول -------------------------------- */
 
 export async function signIn(email, password) {
-  const cred = await auth.signInWithEmailAndPassword(String(email).trim(), String(password));
+  if (!api) throw new Error('auth API غير مهيأة');
+  const cred = await api.signInWithEmailAndPassword(auth, String(email).trim(), String(password));
   await loadProfile(cred.user.uid, cred.user.email);
   await logAudit({ action: 'auth.login', description: `تسجيل دخول ${cred.user.email}`, actor: profile });
   return profile;
 }
 
 export async function signUp(email, password, name) {
-  const cred = await auth.createUserWithEmailAndPassword(String(email).trim(), String(password));
-  if (name && cred.user.updateProfile) { try { await cred.user.updateProfile({ displayName: name }); } catch (e) { /* ignore */ } }
+  if (!api) throw new Error('auth API غير مهيأة');
+  const cred = await api.createUserWithEmailAndPassword(auth, String(email).trim(), String(password));
+  if (name) {
+    try { await api.updateProfile(cred.user, { displayName: name }); } catch (e) { /* الاسم اختياري */ }
+  }
   return cred.user;
 }
 
 export async function signOut() {
   const who = profile;
-  if (auth) await auth.signOut();
+  if (auth && api) await api.signOut(auth);
   profile = null; emit();
   if (who) { try { await logAudit({ action: 'auth.logout', description: `خروج ${who.email}`, actor: who }); } catch (e) { /* offline */ } }
 }
 
 export async function sendPasswordReset(email) {
-  await auth.sendPasswordResetEmail(String(email).trim());
+  if (!api) throw new Error('auth API غير مهيأة');
+  await api.sendPasswordResetEmail(auth, String(email).trim());
 }
 
 /* ---------------------- إنشاء أول مدير (First-run) ---------------------- */

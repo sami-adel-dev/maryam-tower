@@ -2,7 +2,7 @@
  *  نقطة الإقلاع: Firebase + المصادقة + التنقل + الشاشات
  * ========================================================================= */
 import { initFirebase, getPersistenceMode } from './database/firebase.js';
-import { getAuthInstance, onAuthStateChanged } from './database/firebase.js';
+import { getAuthInstance, onAuthStateChanged, getAuthApi } from './database/firebase.js';
 import {
   bindAuth, loadProfile, signIn, signUp, signOut, sendPasswordReset,
   createFirstAdmin, getCurrentUser, can, ensureRoles
@@ -43,7 +43,7 @@ const MODULES = {
 async function boot() {
   try {
     const { auth } = await initFirebase();
-    bindAuth(auth);
+    bindAuth(auth, getAuthApi());
     ensureServiceWorker();
     bindOnlineBadge();
     onAuthStateChanged(auth, handleAuthChange);

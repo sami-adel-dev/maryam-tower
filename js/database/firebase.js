@@ -11,7 +11,9 @@ import {
 } from '../../vendor/firebase-firestore.js';
 import {
   getAuth, setPersistence, browserLocalPersistence, inMemoryPersistence,
-  connectAuthEmulator, onAuthStateChanged
+  connectAuthEmulator, onAuthStateChanged,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+  sendPasswordResetEmail, updateProfile
 } from '../../vendor/firebase-auth.js';
 import { firebaseConfig, firestoreSettings } from '../config/firebase-config.js';
 import { createStore, setStore } from './store.js';
@@ -74,6 +76,14 @@ function firebaseSettingsAuthPersistence() {
     return inMemoryPersistence;
   }
 }
+
+/** واجهة المصادقة الحديثة — تُمرَّر إلى bindAuth ولا تُستخدم دوال compat */
+export const authApi = {
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+  sendPasswordResetEmail, updateProfile, onAuthStateChanged
+};
+
+export function getAuthApi() { return authApi; }
 
 export { onAuthStateChanged, enableNetwork };
 export function getAuthInstance() { return auth; }
