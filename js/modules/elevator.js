@@ -41,7 +41,7 @@ export default async function elevatorModule(view) {
       })
     })}`;
 
-  const b = qs('#btnNewElev');
+  const b = view.querySelector('#btnNewElev');
   if (b) b.addEventListener('click', () => modal({
     title: 'صيانة أسانسير جديدة', size: 'modal-lg', okText: 'حفظ وتوزيع',
     body: `<div class="form-grid">

@@ -87,8 +87,8 @@ export default async function reportsModule(view) {
       })
     })}`;
 
-  qs('#btnPrintReport').addEventListener('click', () => window.print());
-  qs('#btnExcelReport').addEventListener('click', () => exportSheets([
+  view.querySelector('#btnPrintReport').addEventListener('click', () => window.print());
+  view.querySelector('#btnExcelReport').addEventListener('click', () => exportSheets([
     { name: 'التحصيل', rows: r.rows, columns: [
       { label: 'الشقة', value: (x) => x.unitNo }, { label: 'الساكن', value: (x) => x.residentName },
       { label: 'الرسوم', value: (x) => x.feeP / 100 }, { label: 'ديون سابقة', value: (x) => x.previousDebtP / 100 },

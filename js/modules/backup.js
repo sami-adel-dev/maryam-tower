@@ -31,7 +31,7 @@ export default async function backupModule(view) {
       </ul>`
     })}`;
 
-  qs('#btnExportBackup').addEventListener('click', async () => {
+  view.querySelector('#btnExportBackup').addEventListener('click', async () => {
     try {
       const payload = await exportBackup();
       download(backupFileName(), JSON.stringify(payload, null, 2));
@@ -39,8 +39,8 @@ export default async function backupModule(view) {
     } catch (e) { errorToast(e); }
   });
 
-  qs('#btnImportBackup').addEventListener('click', () => qs('#fileBackup').click());
-  qs('#fileBackup').addEventListener('change', async (ev) => {
+  view.querySelector('#btnImportBackup').addEventListener('click', () => view.querySelector('#fileBackup').click());
+  view.querySelector('#fileBackup').addEventListener('change', async (ev) => {
     const file = ev.target.files[0];
     if (!file) return;
     try {

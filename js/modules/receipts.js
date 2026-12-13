@@ -49,8 +49,8 @@ export default async function receiptsModule(view) {
       })
     })}`;
 
-  qs('#rcpSearch').addEventListener('input', (ev) => { search = ev.target.value; receiptsModule(view); });
-  qs('#btnExportRcp').addEventListener('click', () => exportRows(filtered, [
+  view.querySelector('#rcpSearch').addEventListener('input', (ev) => { search = ev.target.value; receiptsModule(view); });
+  view.querySelector('#btnExportRcp').addEventListener('click', () => exportRows(filtered, [
     { label: 'رقم الإيصال', value: (r) => r.receiptNo }, { label: 'التاريخ', value: (r) => r.date },
     { label: 'الشقة', value: (r) => r.unitNo }, { label: 'الدافع', value: (r) => r.payerName },
     { label: 'المدفوع', value: (r) => r.paidP / 100 }, { label: 'الحالة', value: (r) => r.status }

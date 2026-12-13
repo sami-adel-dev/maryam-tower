@@ -231,6 +231,7 @@ function friendlyAuthError(e) {
 
 async function enterApp() {
   qs('#authGate').hidden = true;
+  qs('#authCard').innerHTML = '';   // إزالة نماذج الدخول حتى لا تتكرر المعرّفات في الصفحة
   qs('#bootScreen').hidden = true;
   qs('#appShell').hidden = false;
 

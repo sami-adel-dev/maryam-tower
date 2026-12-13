@@ -1,6 +1,6 @@
 /* الإعداد الأول: بيانات العقار + الرسوم + توليد الوحدات أو استيرادها */
 import { getSettings, saveSettings } from '../services/settings.service.js';
-import { generateUnits } from '../services/units.service.js';
+import { generateUnits, listUnits } from '../services/units.service.js';
 import { toast, errorToast, readForm } from '../core/ui.js';
 import { esc, qs } from '../utils/dom.js';
 import { downloadUnitTemplate } from '../utils/excel.js';
@@ -13,7 +13,7 @@ export default async function onboarding(view) {
       <div class="card-head"><h6><i class="bi bi-stars"></i> إعداد العقار لأول مرة</h6></div>
       <div class="card-body">
         <p class="text-muted">قاعدة البيانات فارغة. ابدأ ببيانات العقار والرسوم، ثم أنشئ هيكل الوحدات وأكمل بياناته من شاشة الشقق أو من ملف الاستيراد.</p>
-        <form id="setupForm">
+        <form id="onboardingForm">
           <div class="form-grid">
             <div><label class="form-label">اسم العقار</label><input class="form-control" name="buildingName" value="${esc(s.buildingName)}" required /></div>
             <div><label class="form-label">العنوان</label><input class="form-control" name="buildingAddress" value="${esc(s.buildingAddress)}" /></div>
@@ -41,10 +41,18 @@ export default async function onboarding(view) {
       </div>
     </div>`;
 
-  qs('#btnTemplate').addEventListener('click', () => downloadUnitTemplate(s));
-  qs('#setupForm').addEventListener('submit', async (ev) => {
+  const form = view.querySelector('#onboardingForm');
+  const templateBtn = view.querySelector('#btnTemplate');
+  const submitBtn = form.querySelector('button[type=submit]');
+  if (templateBtn) templateBtn.addEventListener('click', () => downloadUnitTemplate(s));
+
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const d = readForm(ev.target);
+    if (submitBtn.disabled) return;
+    submitBtn.disabled = true;
+    const original = submitBtn.innerHTML;
+    submitBtn.innerHTML = 'جارٍ الحفظ…';
+    const d = readForm(form);
     try {
       await saveSettings({
         buildingName: d.buildingName, buildingAddress: d.buildingAddress, phone: d.phone,
@@ -57,9 +65,19 @@ export default async function onboarding(view) {
           tenant: d.fee_tenant, closed: d.fee_closed
         }
       }, { id: 'setup', name: 'الإعداد الأول' });
-      const res = await generateUnits({ floorsCount: d.floorsCount, unitsPerFloor: d.unitsPerFloor, actor: { id: 'setup', name: 'الإعداد الأول' } });
-      toast(`تم إنشاء ${res.created} وحدة — أكمل بياناتها من شاشة الشقق`);
+      // لا تُنشئ الوحدات مرتين إذا كانت موجودة بالفعل
+      const existing = await listUnits({ includeArchived: true });
+      if (existing.length === 0) {
+        const res = await generateUnits({ floorsCount: d.floorsCount, unitsPerFloor: d.unitsPerFloor, actor: { id: 'setup', name: 'الإعداد الأول' } });
+        toast(`تم إنشاء ${res.created} وحدة — أكمل بياناتها من شاشة الشقق`);
+      } else {
+        toast(`تم حفظ الإعدادات. توجد ${existing.length} وحدة بالفعل ولم تُنشأ وحدات جديدة.`);
+      }
       navigate('units');
-    } catch (e) { errorToast(e); }
+    } catch (e) {
+      errorToast(e);
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = original;
+    }
   });
 }

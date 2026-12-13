@@ -57,8 +57,8 @@ export default async function annualModule(view) {
       })
     })}`;
 
-  qs('#btnPrintAnnual').addEventListener('click', () => window.print());
-  qs('#btnExcelAnnual').addEventListener('click', () => exportSheets([
+  view.querySelector('#btnPrintAnnual').addEventListener('click', () => window.print());
+  view.querySelector('#btnExcelAnnual').addEventListener('click', () => exportSheets([
     { name: `مدفوعات ${year}`, rows: r.unitRows, columns: [
       { label: 'الشقة', value: (x) => x.unitNo }, { label: 'الساكن', value: (x) => x.residentName },
       ...r.months.map((m, i) => ({ label: monthLabelShort(m), value: (x) => x.cells[i] / 100 })),

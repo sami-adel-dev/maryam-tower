@@ -41,7 +41,7 @@ export default async function projectsModule(view) {
       })
     })}`;
 
-  const b = qs('#btnNewProject');
+  const b = view.querySelector('#btnNewProject');
   if (b) b.addEventListener('click', () => projectDialog(units, view));
 
   view.addEventListener('click', async (ev) => {

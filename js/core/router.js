@@ -18,8 +18,11 @@ export function parseHash() {
 export async function render() {
   const { id, params } = parseHash();
   const handler = routes.get(id) || routes.get('dashboard');
-  const view = document.getElementById('view');
-  if (!handler || !view) return;
+  const old = document.getElementById('view');
+  if (!handler || !old) return;
+  // عقدة جديدة في كل تنقّل: تمنع تراكم مستمعي الأحداث وتُبقي الشاشة مستقلة
+  const view = old.cloneNode(false);
+  old.parentNode.replaceChild(view, old);
   current = id;
   document.querySelectorAll('.nav-link-custom').forEach((el) => {
     el.classList.toggle('active', el.dataset.route === id);

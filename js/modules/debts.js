@@ -56,7 +56,7 @@ export default async function debtsModule(view) {
       })
     })}`;
 
-  document.querySelector('#btnExportDebts').addEventListener('click', () => exportRows(rows, [
+  view.querySelector('#btnExportDebts').addEventListener('click', () => exportRows(rows, [
     { label: 'الشقة', value: (r) => r.unitNo }, { label: 'الساكن', value: (r) => r.residentName },
     { label: 'اشتراكات', value: (r) => r.monthlyDueP / 100 }, { label: 'صيانة', value: (r) => r.maintDueP / 100 },
     { label: 'الإجمالي', value: (r) => r.totalDueP / 100 }, { label: 'مؤجل', value: (r) => r.deferredP / 100 }
@@ -92,7 +92,7 @@ export default async function debtsModule(view) {
     }
   });
 
-  document.addEventListener('click', async (ev) => {
+  view.addEventListener('click', async (ev) => {
     const ex = ev.target.closest('[data-exempt]');
     const df = ev.target.closest('[data-defer]');
     if (ex) {
@@ -106,5 +106,5 @@ export default async function debtsModule(view) {
       try { await deferCharge({ chargeId: df.dataset.defer, reason: res.reason, actor: state.user }); toast('تم التأجيل'); debtsModule(view); }
       catch (e) { errorToast(e); }
     }
-  }, { once: true });
+  });
 }

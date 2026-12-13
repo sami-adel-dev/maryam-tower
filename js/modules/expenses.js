@@ -43,8 +43,8 @@ export default async function expensesModule(view) {
       })
     })}`;
 
-  const b = qs('#btnAddExpense'); if (b) b.addEventListener('click', () => expenseDialog(view));
-  qs('#btnExportExp').addEventListener('click', () => exportRows(monthExpenses, [
+  const b = view.querySelector('#btnAddExpense'); if (b) b.addEventListener('click', () => expenseDialog(view));
+  view.querySelector('#btnExportExp').addEventListener('click', () => exportRows(monthExpenses, [
     { label: 'التاريخ', value: (e) => e.date }, { label: 'البيان', value: (e) => e.name },
     { label: 'التصنيف', value: (e) => categoryLabel(e.category) }, { label: 'المبلغ', value: (e) => e.amountP / 100 },
     { label: 'الجهة', value: (e) => e.vendor || '' }, { label: 'الحالة', value: (e) => e.status }

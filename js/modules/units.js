@@ -71,13 +71,13 @@ export default async function unitsModule(view) {
         })}`
     })}`;
 
-  qs('#unitSearch').addEventListener('input', (ev) => {
+  view.querySelector('#unitSearch').addEventListener('input', (ev) => {
     search = ev.target.value;
     unitsModule(view);
   });
   const btn = (sel) => qs(sel);
   if (btn('#btnAddUnit')) btn('#btnAddUnit').addEventListener('click', () => unitForm(null, settings, () => unitsModule(view)));
-  if (btn('#btnImport')) btn('#btnImport').addEventListener('click', () => qs('#fileImport').click());
+  if (btn('#btnImport')) btn('#btnImport').addEventListener('click', () => view.querySelector('#fileImport').click());
   if (btn('#fileImport')) btn('#fileImport').addEventListener('change', async (ev) => {
     const file = ev.target.files[0];
     if (!file) return;

@@ -69,8 +69,8 @@ export default async function paymentsModule(view) {
     })}`;
 
   const collect = () => collectDialog(units, view);
-  const b = qs('#btnCollect'); if (b) b.addEventListener('click', collect);
-  qs('#btnExportPay').addEventListener('click', () => exportRows(summary.rows, [
+  const b = view.querySelector('#btnCollect'); if (b) b.addEventListener('click', collect);
+  view.querySelector('#btnExportPay').addEventListener('click', () => exportRows(summary.rows, [
     { label: 'الشقة', value: (r) => r.unitNo },
     { label: 'الساكن', value: (r) => r.residentName },
     { label: 'الرسوم', value: (r) => r.feeP / 100 },

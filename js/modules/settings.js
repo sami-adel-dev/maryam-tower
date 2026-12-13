@@ -90,18 +90,18 @@ export default async function settingsModule(view) {
   };
   const bind = (sel, fn) => { const el = qs(sel); if (el) el.addEventListener('click', fn); };
   bind('#btnSaveProperty', () => {
-    const d = readForm(qs('#propertyForm'));
+    const d = readForm(view.querySelector('#propertyForm'));
     save({ ...d, floorsCount: Number(d.floorsCount), unitsPerFloor: Number(d.unitsPerFloor), fiscalYearStart: Number(d.fiscalYearStart) }, 'تم حفظ بيانات العقار');
   });
   bind('#btnSaveFees', () => {
-    const d = readForm(qs('#feesForm'));
+    const d = readForm(view.querySelector('#feesForm'));
     save({
       fees: { owner_elevator: d.fee_owner_elevator, owner_no_elevator: d.fee_owner_no_elevator, tenant: d.fee_tenant, closed: d.fee_closed },
       closedUnitFeePayer: d.closedUnitFeePayer
     }, 'تم حفظ الرسوم — تطبق على الشهور الجديدة فقط');
   });
   bind('#btnSaveRules', () => {
-    const d = readForm(qs('#rulesForm'));
+    const d = readForm(view.querySelector('#rulesForm'));
     save({
       statusFeeRules: { finishing: d.rule_finishing, unsold: d.rule_unsold },
       carryRules: { carryUnpaidCharges: d.carry_unpaid, carryDeferredDebts: d.carry_deferred, carryFundBalance: d.carry_fund }

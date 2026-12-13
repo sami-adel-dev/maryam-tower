@@ -34,7 +34,7 @@ export default async function auditModule(view) {
       empty: 'لا توجد عمليات مسجلة'
     })
   });
-  document.querySelector('#btnExportAudit').addEventListener('click', () => exportRows(rows, [
+  view.querySelector('#btnExportAudit').addEventListener('click', () => exportRows(rows, [
     { label: 'الوقت', value: (r) => r.ts }, { label: 'العملية', value: (r) => ACTION_LABELS[r.action] || r.action },
     { label: 'الوصف', value: (r) => r.description }, { label: 'المستخدم', value: (r) => r.userName }
   ], 'سجل-العمليات.xlsx', 'السجل'));
