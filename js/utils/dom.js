@@ -7,6 +7,28 @@ export function esc(value) {
 }
 
 export function qs(sel, root = document) { return root.querySelector(sel); }
+
+/** كتابة HTML بأمان: لا يفشل إذا كان العنصر غير موجود (شاشة تغيّرت أثناء عملية غير متزامنة) */
+export function setHTML(sel, markup, root = document) {
+  const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+  if (!el) return false;
+  el.innerHTML = markup;
+  return true;
+}
+
+/** تعيين نص/خصائص زر بأمان */
+export function setBusy(button, busy, busyText = 'جارٍ…', idleText = null) {
+  if (!button) return;
+  if (busy) {
+    if (!button.dataset.idleHtml) button.dataset.idleHtml = button.innerHTML;
+    button.disabled = true;
+    button.textContent = busyText;
+  } else {
+    button.disabled = false;
+    if (button.dataset.idleHtml) button.innerHTML = button.dataset.idleHtml;
+    else if (idleText) button.textContent = idleText;
+  }
+}
 export function qsa(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
 
 export function on(root, eventName, selector, handler) {

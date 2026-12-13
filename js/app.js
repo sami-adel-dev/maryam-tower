@@ -12,8 +12,9 @@ import { getSettings, saveSettings, clearSettingsCache } from './services/settin
 import { APP_VERSION, NAV_ITEMS, MONTH_NAMES_AR } from './config/config.js';
 import { state, setMonth } from './core/state.js';
 import { register, startRouter, navigate, render } from './core/router.js';
+import { retryOnPermission, warmAuthToken, isPermissionError } from './core/retry.js';
 import { toast, errorToast, modal, readForm } from './core/ui.js';
-import { qs, qsa, esc } from './utils/dom.js';
+import { qs, qsa, esc, setHTML, setBusy } from './utils/dom.js';
 import { currentMonthKey, monthKey, monthLabel, fmtDateTime } from './utils/date.js';
 
 import dashboardModule from './modules/dashboard.js';
@@ -68,7 +69,9 @@ async function handleAuthChange(user) {
   }
   let profile = null;
   try {
-    profile = await loadProfile(user.uid, user.email);
+    // انتظار جاهزية رمز المصادقة ثم قراءة الصلاحيات مع إعادة محاولة محدودة
+    await warmAuthToken(user);
+    profile = await retryOnPermission(() => loadProfile(user.uid, user.email));
   } catch (e) {
     showAuthGate('profile-error', { message: e.message, uid: user.uid, email: user.email });
     return;
@@ -120,13 +123,13 @@ function showAuthGate(mode, ctx = {}) {
     qs('#loginForm').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const data = readForm(ev.target);
-      const btn = ev.target.querySelector('button');
-      btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
+      const btn = ev.currentTarget.querySelector('button[type=submit]');
+      setBusy(btn, true, 'جارٍ الدخول…');
       try {
         await signIn(data.email, data.password);
       } catch (e) {
-        qs('#loginHint').innerHTML = `<span class="text-danger">${esc(friendlyAuthError(e))}</span>`;
-      } finally { btn.disabled = false; btn.textContent = 'دخول'; }
+        setHTML('#loginHint', `<span class="text-danger">${esc(friendlyAuthError(e))}</span>`);
+      } finally { setBusy(btn, false, '', 'دخول'); }
     });
     qs('#btnForgot').addEventListener('click', async () => {
       const email = qs('input[name=email]').value.trim();
@@ -164,17 +167,17 @@ function showAuthGate(mode, ctx = {}) {
     qs('#setupForm').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const data = readForm(ev.target);
-      const btn = ev.target.querySelector('button[type=submit]');
-      btn.disabled = true;
+      const btn = ev.currentTarget.querySelector('button[type=submit]');
+      setBusy(btn, true, 'جارٍ الإنشاء…');
       try {
         const user = await signUp(data.email, data.password, data.name);
         await createFirstAdmin(user.uid, data.email, data.name);
         await ensureRoles();
         toast('تم إنشاء حساب المدير');
       } catch (e) {
-        qs('#setupHint').innerHTML = `<span class="text-danger">${esc(friendlyAuthError(e))}</span>
-          <div class="mt-1">إن كان الحساب موجوداً بالفعل، سجّل الدخول ثم اضغط «تعيين دور المدير».</div>`;
-      } finally { btn.disabled = false; }
+        setHTML('#setupHint', `<span class="text-danger">${esc(friendlyAuthError(e))}</span>
+          <div class="mt-1">إن كان الحساب موجوداً بالفعل، سجّل الدخول ثم اضغط «تعيين دور المدير».</div>`);
+      } finally { setBusy(btn, false); }
     });
     return;
   }
