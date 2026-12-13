@@ -19,7 +19,7 @@ export function feeTableP(settings) {
 
 /**
  * تحديد فئة الرسوم للوحدة.
- * @returns {{category:string|null, needsData:boolean, reason:string}}
+ * @returns كائن: category و needsData و reason
  */
 export function feeCategoryFor(unit, settings) {
   if (!unit) return { category: null, needsData: true, reason: 'الوحدة غير موجودة' };
@@ -58,7 +58,7 @@ export function feeCategoryFor(unit, settings) {
 
 /**
  * حساب رسوم الوحدة الشهرية بالقروش.
- * @returns {{feeP:number, category:string|null, needsData:boolean, reason:string}}
+ * @returns كائن: feeP و category و needsData و reason
  */
 export function computeUnitFee(unit, settings) {
   if (unit && Number.isInteger(unit.feeOverrideP) && unit.feeOverrideP >= 0) {
