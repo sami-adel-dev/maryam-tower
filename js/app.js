@@ -3,6 +3,7 @@
  * ========================================================================= */
 import { initFirebase, getPersistenceMode } from './database/firebase.js';
 import { getAuthInstance, onAuthStateChanged, getAuthApi } from './database/firebase.js';
+import { getStore } from './database/store.js';
 import {
   bindAuth, loadProfile, signIn, signUp, signOut, sendPasswordReset,
   createFirstAdmin, tryBootstrapAdmin, getCurrentUser, can, ensureRoles
@@ -30,8 +31,10 @@ import annualModule from './modules/annual.js';
 import settingsModule from './modules/settings.js';
 import backupModule from './modules/backup.js';
 import auditModule from './modules/audit.js';
+import onboardingModule from './modules/onboarding.js';
 
 const MODULES = {
+  onboarding: onboardingModule,
   dashboard: dashboardModule, units: unitsModule, months: monthsModule, payments: paymentsModule,
   expenses: expensesModule, fund: fundModule, elevator: elevatorModule, projects: projectsModule,
   debts: debtsModule, receipts: receiptsModule, reports: reportsModule, annual: annualModule,
@@ -205,6 +208,21 @@ function showAuthGate(mode, ctx = {}) {
     return;
   }
 
+  if (mode === 'read-error') {
+    card.innerHTML = `<h2>تعذّرت قراءة البيانات</h2>
+      <p class="sub">لم نتمكن من الوصول إلى قاعدة البيانات، ولم نعتبرها فارغة.</p>
+      <div class="warn-box mb-3">${esc(ctx.message || '')}</div>
+      <ul class="small text-muted mb-3">
+        <li>تأكد من الاتصال بالإنترنت.</li>
+        <li>تأكد من نشر قواعد <code>firestore.rules</code> في المشروع.</li>
+      </ul>
+      <button class="btn btn-primary w-100" id="btnRetryRead">إعادة المحاولة</button>
+      <button class="btn btn-link btn-sm w-100 mt-2" id="btnLogoutRead">خروج</button>`;
+    qs('#btnRetryRead').addEventListener('click', () => location.reload());
+    qs('#btnLogoutRead').addEventListener('click', () => signOut());
+    return;
+  }
+
   if (mode === 'profile-error') {
     card.innerHTML = `<h2>تعذّر تحميل الصلاحيات</h2>
       <p class="sub">${esc(ctx.message || '')}</p>
@@ -241,18 +259,27 @@ async function enterApp() {
   buildMonthPicker();
   bindTopbar();
 
-  const hasUnits = (await import('./services/units.service.js')).listUnits().then((u) => u.length > 0).catch(() => false);
-  const isEmpty = !(await hasUnits) && !(await (await import('./services/query.service.js')).loadSnapshot()).months.length;
+  // حالة الإقلاع: لا يُعامَل خطأ القراءة كقاعدة فارغة
+  const { readBootState } = await import('./core/boot.js');
+  const boot = await readBootState(getStore());
+  if (boot.state === 'error') {
+    showAuthGate('read-error', { message: boot.error });
+    return;
+  }
+  if (boot.state === 'offline-cache') {
+    toast('تعذّر الوصول إلى الخادم — تُعرض البيانات المحفوظة محلياً', 'info', 6000);
+  }
+  const isEmpty = boot.state === 'empty';
 
   Object.entries(MODULES).forEach(([id, mod]) => register(id, mod));
   state.ready = true;
 
-  if (isEmpty) {
-    qs('#view').innerHTML = '';
-    await import('./modules/onboarding.js').then((m) => m.default(qs('#view'), {}));
-  } else {
-    startRouter();
+  // الشاشة الأولى: الإعداد إن كانت القاعدة فارغة، وإلا لوحة التحكم.
+  // الموجّه يعمل في الحالتين حتى يستطيع الإعداد الانتقال إلى شاشة الشقق بعد الحفظ.
+  if (isEmpty && !location.hash.startsWith('#/onboarding')) {
+    history.replaceState(null, '', '#/onboarding');
   }
+  startRouter();
 }
 
 function applyBranding() {

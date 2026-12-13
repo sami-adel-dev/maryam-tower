@@ -23,6 +23,12 @@ export function createFakeStore() {
       return rows.map((r) => ({ ...r }));
     },
     async where(n, f, op, v, opts = {}) { return api.list(n, { ...opts, where: [[f, op, v]] }); },
+    async listServer(n, opts = {}) {
+      if (api.failServer) { const e = new Error('server unavailable'); e.code = 'unavailable'; throw e; }
+      return api.list(n, opts);
+    },
+    async listCache(n, opts = {}) { return api.list(n, opts); },
+    failServer: false,
     async getMany(n, ids) { return (ids || []).map((id) => col(n).get(String(id))).filter(Boolean).map((r) => ({ ...r })); },
     async set(n, id, doc) { col(n).set(String(id), { ...doc, id: String(id) }); return { ...doc, id: String(id) }; },
     async add(n, doc) { const id = `id${col(n).size + 1}`; return api.set(n, id, doc); },

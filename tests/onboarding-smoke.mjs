@@ -22,6 +22,7 @@ globalThis.Node = dom.window.Node;
 globalThis.localStorage = dom.window.localStorage;
 globalThis.sessionStorage = dom.window.sessionStorage;
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
+globalThis.location = dom.window.location;
 globalThis.XLSX = { utils: { aoa_to_sheet: () => ({}), book_new: () => ({}), book_append_sheet: () => {}, writeFile: () => {} } };
 
 const { createFakeStore } = await import('./fake-store.mjs');
@@ -64,6 +65,19 @@ form2.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: 
 await new Promise((r) => setTimeout(r, 400));
 const units2 = await listUnits({ includeArchived: true });
 ok('الضغط الثاني لا يضاعف الوحدات', units2.length === 26, `عدد=${units2.length}`);
+
+// حالة ثالثة: وحدات موجودة مسبقاً (كما حدث فعلياً) — لا خطأ ولا تكرار ولا بقاء في الشاشة
+const { generateUnits } = await import('../js/services/units.service.js');
+const view3 = document.createElement('main');
+document.body.appendChild(view3);
+await onboarding(view3, {});
+const before3 = (await listUnits({ includeArchived: true })).length;
+const form3 = view3.querySelector('#onboardingForm');
+form3.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+await new Promise((r) => setTimeout(r, 400));
+const after3 = (await listUnits({ includeArchived: true })).length;
+ok('مع وجود وحدات: لا تُنشأ وحدات جديدة', after3 === before3, `قبل=${before3} بعد=${after3}`);
+ok('مع وجود وحدات: ينتقل إلى شاشة الشقق', dom.window.location.hash === '#/units', dom.window.location.hash);
 
 console.log(`\nالنتيجة: ${pass} ناجح، ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

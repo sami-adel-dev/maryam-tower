@@ -76,6 +76,13 @@ export default async function onboarding(view) {
       navigate('units');
     } catch (e) {
       errorToast(e);
+      // لا نُبقي المستخدم عالقاً: إذا كانت الوحدات موجودة ننتقل مباشرة إلى شاشتها
+      const after = await listUnits({ includeArchived: true }).catch(() => []);
+      if (after.length > 0) {
+        toast('الإعدادات محفوظة والوحدات موجودة — تم الانتقال إلى شاشة الشقق', 'info');
+        navigate('units');
+        return;
+      }
       submitBtn.disabled = false;
       submitBtn.innerHTML = original;
     }

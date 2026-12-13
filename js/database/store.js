@@ -43,6 +43,16 @@ export function createStore(db, sdk) {
 
     async all(name) { return store.list(name); },
 
+    /** قراءة من الخادم حصراً — تفشل بوضوح عند انقطاع الاتصال (لا تُخفي الخطأ) */
+    async listServer(name, opts = {}) {
+      return snapList(await getDocs(buildQuery(name, opts), { source: 'server' }));
+    },
+
+    /** قراءة من الكاش المحلي حصراً */
+    async listCache(name, opts = {}) {
+      return snapList(await getDocs(buildQuery(name, opts), { source: 'cache' }));
+    },
+
     async where(name, field, op, value, opts = {}) {
       return store.list(name, { ...opts, where: [[field, op, value], ...(opts.where || [])] });
     },
