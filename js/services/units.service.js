@@ -152,11 +152,24 @@ const STATUS_BY_LABEL = {
 };
 const TYPE_BY_LABEL = { 'مالك': 'owner', 'مستأجر': 'tenant', 'مغلقة': 'closed', 'غير محدد': 'unset' };
 
-function parseBool(value) {
-  const s = String(value ?? '').trim();
-  if (!s) return null;
-  if (['نعم', 'يستخدم', 'yes', 'true', '1', '✓'].includes(s.toLowerCase())) return true;
-  if (['لا', 'لا يستخدم', 'no', 'false', '0'].includes(s.toLowerCase())) return false;
+/**
+ * قراءة قيم نعم/لا من ملف الاستيراد بأي صيغة معقولة:
+ * «يستخدم» / «يستخدم الأسانسير» / «لا يستخدم» / «لا» / «نعم» / yes / no …
+ */
+export function parseBool(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  const s = raw
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')   // تشكيل
+    .replace(/[إأآا]/g, 'ا')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  const negative = ['لا', 'غير', 'بدون', 'no', 'false', '0', '✗', 'x', 'ليس'];
+  const positive = ['نعم', 'يستخدم', 'مستخدم', 'yes', 'true', '1', '✓', '✔'];
+
+  if (negative.some((w) => s === w || s.startsWith(w + ' ') || s.startsWith(w))) return false;
+  if (positive.some((w) => s === w || s.includes(w))) return true;
   return null;
 }
 

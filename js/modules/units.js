@@ -8,7 +8,7 @@ import { table, modal, toast, errorToast, confirmDialog, sectionCard, readForm, 
 import { fmt, toP } from '../utils/money.js';
 import { esc, qs } from '../utils/dom.js';
 import { UNIT_STATUS, RESIDENT_TYPE, UNIT_SIDE } from '../config/config.js';
-import { unitStatusLabel, residentTypeLabel, statusBadge } from './shared.js';
+import { unitStatusLabel, residentTypeLabel, statusBadge, missingLabel } from './shared.js';
 import { exportRows, downloadUnitTemplate, readSheet } from '../utils/excel.js';
 import { can } from '../services/auth.service.js';
 import { fmtDate } from '../utils/date.js';
@@ -58,7 +58,7 @@ export default async function unitsModule(view) {
             { label: 'النوع', render: (r) => esc(residentTypeLabel(r.residentType)) },
             { label: 'الحالة', render: (r) => esc(unitStatusLabel(r.status)) },
             { label: 'الأسانسير', render: (r) => (r.elevatorUse === true ? 'يستخدم' : r.elevatorUse === false ? 'لا يستخدم' : '—') },
-            { label: 'الرسوم', className: 'num', render: (r) => (r.needsData ? `<span class="badge-pill badge-warning" title="${esc(r.feeReason)}">بيانات ناقصة</span>` : fmt(r.feeP, { decimals: 0 })) },
+            { label: 'الرسوم', className: 'num', render: (r) => (r.needsData ? `<span class="badge-pill badge-warning" title="${esc(r.feeReason)}">${esc(missingLabel(r.feeReason))}</span>` : fmt(r.feeP, { decimals: 0 })) },
             { label: 'حالة السداد', render: (r) => (r.charge ? statusBadge(r.charge.status) : '<span class="text-muted">—</span>') },
             { label: '', render: (r) => `
               <button class="btn-icon" data-statement="${r.id}" title="كشف الحساب"><i class="bi bi-file-text"></i></button>

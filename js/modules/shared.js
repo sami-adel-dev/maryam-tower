@@ -23,6 +23,17 @@ export function unitName(unit) {
   return unit.unitNo ? String(unit.unitNo) : `د${unit.floor}`;
 }
 
+/** وصف مختصر للحقل الناقص بدل «بيانات ناقصة» العامة */
+export function missingLabel(reason) {
+  const r = String(reason || '');
+  if (r.includes('الأسانسير')) return 'ناقص: استخدام الأسانسير';
+  if (r.includes('حالة الوحدة')) return 'ناقص: حالة الوحدة';
+  if (r.includes('نوع الساكن')) return 'ناقص: نوع الساكن';
+  if (r.includes('قيمة الرسوم')) return 'ناقص: قيمة الرسوم في الإعدادات';
+  if (r.includes('مؤرشفة')) return 'مؤرشفة';
+  return 'ناقص: بيانات الوحدة';
+}
+
 export function pctBar(rate) {
   return `<div class="progress-line"><span style="width:${Math.min(100, Math.max(0, rate))}%"></span></div>`;
 }
