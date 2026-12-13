@@ -1,0 +1,16 @@
+@media (max-width: 992px) {
+  .sidebar { position: fixed; z-index: 40; right: 0; top: 0; transform: translateX(100%); transition: transform .25s; height: 100vh; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .view { padding: 12px; }
+  .topbar { padding: 8px 12px; }
+  .topbar-title { font-size: 15px; }
+}
+@media (max-width: 576px) {
+  .stat-value { font-size: 17px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .month-picker select { font-size: 12px; }
+  .user-chip { display: none; }
+  .modal-box { max-height: 95vh; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 993px) { #btnMenu { display: none; } }

@@ -1,0 +1,25 @@
+/* ============ الطباعة ============ */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff !important; color: #000 !important; font-size: 12px; }
+  .sidebar, .topbar, .no-print, .toast-host, .modal-backdrop-custom, .card-actions { display: none !important; }
+  .app-shell { display: block !important; }
+  .view { padding: 0 !important; max-width: none !important; }
+  .card-panel { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
+  .data-table th, .data-table td { border: 1px solid #999 !important; padding: 4px 6px !important; font-size: 10.5px; }
+  .data-table thead th { background: #eef2f7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-only { display: block !important; }
+  a[href]:after { content: none !important; }
+  .receipt-print { break-inside: avoid; }
+  .receipt-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+}
+.print-only { display: none; }
+
+/* معاينة الطباعة: تُظهر الإيصالات فقط */
+#printArea { display: none; }
+body.printing-receipts #printArea { display: block; }
+body.printing-receipts #appShell { display: none; }
+@media print {
+  body.printing-receipts #appShell { display: none !important; }
+  body.printing-receipts #printArea { display: block !important; }
+}

@@ -1,0 +1,12 @@
+.report-head { text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px; }
+.report-head h4 { margin: 0; color: var(--primary); font-weight: 700; }
+.report-head .sub { color: var(--text-light); font-size: 13px; }
+.report-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.report-summary .cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.report-summary .cell span { display: block; font-size: 11.5px; color: var(--text-light); }
+.report-summary .cell strong { font-size: 16px; }
+.annual-table { font-size: 12px; }
+.annual-table th, .annual-table td { padding: 5px 6px; text-align: center; }
+.annual-table td.unit-cell { text-align: right; font-weight: 600; }
+.annual-table .zero { color: #bbb; }
+@media print { .annual-table { font-size: 9px; } }

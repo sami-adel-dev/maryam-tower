@@ -1,0 +1,14 @@
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+.progress-line { height: 8px; background: var(--muted-bg); border-radius: 99px; overflow: hidden; margin: 6px 0; }
+.progress-line span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary-light), var(--success)); }
+.mini-list { display: flex; flex-direction: column; }
+.mini-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.mini-row:last-child { border-bottom: 0; }
+.mini-row .mi { width: 30px; height: 30px; border-radius: 8px; background: var(--muted-bg); display: grid; place-items: center; }
+.mini-row .grow { flex: 1; min-width: 0; }
+.mini-row .amt { font-weight: 700; }
+.mini-row .amt.pos { color: var(--success); }
+.mini-row .amt.neg { color: var(--danger); }
+.chart-box { position: relative; height: 260px; }
+@media (max-width: 992px) { .dash-grid { grid-template-columns: 1fr; } }

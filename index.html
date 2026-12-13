@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <title>نظام إدارة العقار والحسابات والصيانة والتحصيل</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="vendor/bootstrap.rtl.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- شاشة الإقلاع -->
+  <div id="bootScreen" class="boot-screen">
+    <div class="boot-card">
+      <div class="boot-logo"><i class="bi bi-building"></i></div>
+      <h1>نظام إدارة العقار</h1>
+      <p>الحسابات والتحصيل والصيانة</p>
+      <div class="boot-status" id="bootStatus"><span class="spinner-border spinner-border-sm"></span> جارٍ الاتصال بقاعدة البيانات…</div>
+    </div>
+  </div>
+
+  <!-- بوابة الدخول / الإعداد الأول -->
+  <div id="authGate" class="auth-gate" hidden>
+    <div class="auth-card" id="authCard"></div>
+  </div>
+
+  <!-- التطبيق -->
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo"><i class="bi bi-building"></i></div>
+        <div class="brand-text">
+          <strong id="brandName">العقار</strong>
+          <small id="brandAddress"></small>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-foot">
+        <button class="btn btn-sm btn-outline-light w-100" id="btnLogout">
+          <i class="bi bi-box-arrow-right"></i> خروج
+        </button>
+        <div class="app-version" id="appVersion"></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button class="icon-btn d-lg-none" id="btnMenu" aria-label="القائمة"><i class="bi bi-list"></i></button>
+        <div class="topbar-title" id="pageTitle">الرئيسية</div>
+        <div class="topbar-tools">
+          <div class="month-picker">
+            <i class="bi bi-calendar3"></i>
+            <select id="globalMonth" aria-label="الشهر"></select>
+            <select id="globalYear" aria-label="السنة"></select>
+          </div>
+          <span class="sync-badge" id="syncBadge"><i class="bi bi-cloud-check"></i> متصل</span>
+          <button class="icon-btn" id="btnTheme" title="الوضع الليلي"><i class="bi bi-moon-stars"></i></button>
+          <span class="user-chip" id="userChip"></span>
+        </div>
+      </header>
+
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+
+  <div id="modalHost"></div>
+  <div id="toastHost" class="toast-host"></div>
+
+  <script src="vendor/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

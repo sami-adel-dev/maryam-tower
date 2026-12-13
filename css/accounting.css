@@ -1,0 +1,15 @@
+.pay-row td { vertical-align: middle; }
+.pay-check { width: 18px; height: 18px; cursor: pointer; }
+.amount-cell { font-variant-numeric: tabular-nums; font-weight: 600; }
+.amount-pos { color: var(--success); }
+.amount-neg { color: var(--danger); }
+.status-unpaid { background: var(--danger-bg); color: var(--danger); }
+.status-partial { background: var(--warning-bg); color: var(--warning); }
+.status-paid { background: var(--success-bg); color: var(--success); }
+.status-exempt { background: var(--info-bg); color: var(--info); }
+.status-deferred { background: var(--muted-bg); color: var(--text-light); }
+.dues-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.due-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+.due-item .grow { flex: 1; }
+.due-item input[type="number"] { width: 110px; }
+.quick-amounts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }

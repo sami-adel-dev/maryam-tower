@@ -1,0 +1,13 @@
+/* =========================================================================
+ *  الملف الرئيسي — يستورد كل ملفات التنسيق
+ * ========================================================================= */
+@import url('variables.css');
+@import url('layout.css');
+@import url('components.css');
+@import url('dashboard.css');
+@import url('apartments.css');
+@import url('accounting.css');
+@import url('receipts.css');
+@import url('reports.css');
+@import url('responsive.css');
+@import url('print.css');

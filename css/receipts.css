@@ -1,0 +1,36 @@
+/* معاينة الإيصال — نفس تصميم المرجع: إطار كحلي، رأس، صفوف منقطة */
+.receipt-preview { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid var(--border); }
+.receipt-grid { display: grid; gap: 10px; }
+.receipt-grid.cols-1 { grid-template-columns: 1fr; }
+.receipt-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.receipt-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.receipt-print {
+  border: 2px solid #1a3a5c; border-radius: 6px; padding: 8px 10px 6px; background: #fff;
+  font-size: 11px; line-height: 1.5; color: #000; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  direction: rtl; min-height: 180px; display: flex; flex-direction: column;
+}
+.receipt-print .r-header { text-align: center; border-bottom: 2px solid #1a3a5c; padding-bottom: 3px; margin-bottom: 4px; }
+.receipt-print .r-header .r-logo { max-height: 38px; margin-bottom: 2px; }
+.receipt-print .r-header .r-building { font-size: 13px; font-weight: 700; color: #1a3a5c; }
+.receipt-print .r-header .r-address { font-size: 10px; color: #333; }
+.receipt-print .r-header .r-receipt-type { font-size: 13px; font-weight: 700; color: #1a3a5c;
+  margin-top: 2px; padding: 2px 14px; border-top: 1px dashed #1a3a5c; border-bottom: 1px dashed #1a3a5c; display: inline-block; }
+.receipt-print .r-body { flex: 1; }
+.receipt-print .r-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #ccc; padding: 2px 0; gap: 6px; }
+.receipt-print .r-row .r-label { font-weight: 600; color: #1a3a5c; font-size: 10px; }
+.receipt-print .r-row .r-value { font-weight: 500; font-size: 11px; }
+.receipt-print .r-amount { background: #f0f5fb; padding: 4px 8px; border-radius: 4px; font-weight: 700;
+  font-size: 15px; text-align: center; margin: 4px 0; border: 2px solid #1a3a5c; }
+.receipt-print .r-statement { background: #f9f9f9; padding: 5px 10px; border-radius: 4px; font-size: 12px;
+  font-weight: 700; margin: 4px 0; border: 1px solid #ddd; text-align: center; color: #1a3a5c; }
+.receipt-print .r-statement-items { background: #f9f9f9; padding: 6px 12px; border-radius: 4px; margin: 3px 0;
+  border: 1px solid #ddd; font-size: 12px; line-height: 1.8; }
+.receipt-print .r-statement-items .item { display: block; padding-right: 6px; font-weight: 500; }
+.receipt-print .r-statement-items .item::before { content: "• "; color: #1a3a5c; font-weight: 700; }
+.receipt-print .r-statement-items .note { display: block; color: #c62828; font-weight: 600; font-size: 11px;
+  border-top: 1px dashed #c62828; padding-top: 3px; margin-top: 2px; }
+.receipt-print .r-footer { border-top: 2px solid #1a3a5c; margin-top: 4px; padding-top: 4px; text-align: center;
+  font-size: 11px; font-weight: 700; color: #1a3a5c; }
+.receipt-print .r-id { text-align: left; font-size: 8px; color: #999; margin-top: 2px; }
+.receipt-print .r-sign { display: flex; justify-content: space-between; font-size: 10px; margin-top: 6px; color: #333; }

@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// ============================================================================
+//  قواعد أمان Firestore — مشروع maryam-tower (إدارة برج مريم)
+//  ---------------------------------------------------------------------------
+//  المصادقة: Firebase Auth (بريد إلكتروني + كلمة مرور). كل طلب يجب أن يكون
+//  مسجّلاً. الدور يُقرأ من users/{uid}.roleId ويُفرض هنا، وليس في الواجهة فقط.
+//
+//  الأدوار: admin | board | treasurer | viewer
+//    admin     : كل شيء
+//    board     : قراءة الكل + إغلاق/اعتماد الشهور + قرارات المديونيات
+//    treasurer : التحصيل والمصروفات والإيصالات والصناديق + قراءة التقارير
+//    viewer    : قراءة فقط
+//
+//  أول مدير: أنشئ يدوياً في وحدة التحكم مستند  config/bootstrap  بالحقل
+//  adminEmail = بريدك. القاعدة التالية تسمح لهذا البريد وحده بإنشاء
+//  مستند users/{uid} بدور admin مرة واحدة (خطوة الإقلاع الأولى).
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roleId;
+    }
+
+    function isAdmin()     { return signedIn() && myRole() == 'admin'; }
+    function isBoard()     { return signedIn() && myRole() == 'board'; }
+    function isTreasurer() { return signedIn() && myRole() == 'treasurer'; }
+
+    function moneyWrite()  { return isAdmin() || isTreasurer(); }
+    function manageWrite() { return isAdmin(); }
+    function approveWrite(){ return isAdmin() || isBoard(); }
+
+    function bootstrapEmail() {
+      return exists(/databases/$(database)/documents/config/bootstrap)
+        ? get(/databases/$(database)/documents/config/bootstrap).data.adminEmail
+        : '';
+    }
+
+    // ------------------------------ الإقلاع ------------------------------
+    match /config/bootstrap {
+      allow read:  if signedIn();
+      allow write: if false;   // يُنشأ من وحدة التحكم فقط
+    }
+
+    // ---------------------------- سجل العمليات ---------------------------
+    match /auditLog/{entryId} {
+      allow read:   if isAdmin() || isBoard();
+      allow create: if signedIn();
+      allow update, delete: if false;   // إضافة فقط
+    }
+
+    // ------------------------------ المستخدمون ---------------------------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && uid == request.auth.uid && (
+          isAdmin() ||
+          (request.resource.data.roleId == 'admin' &&
+           request.auth.token.email.lower() == bootstrapEmail().lower())
+        );
+      allow update: if isAdmin() ||
+        (signedIn() && uid == request.auth.uid &&
+         request.resource.data.roleId == resource.data.roleId &&
+         request.resource.data.active == resource.data.active);
+      allow delete: if isAdmin();
+    }
+
+    match /roles/{roleId}       { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /permissions/{permId} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // ---------------------------- الإعدادات ------------------------------
+    match /settings/{docId} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // ---------------------------- الوحدات --------------------------------
+    match /units/{docId}     { allow read: if signedIn(); allow write: if manageWrite(); }
+    match /residents/{docId} { allow read: if signedIn(); allow write: if manageWrite(); }
+    match /owners/{docId}    { allow read: if signedIn(); allow write: if manageWrite(); }
+    match /tenants/{docId}   { allow read: if signedIn(); allow write: if manageWrite(); }
+
+    // ------------------------- الشهور والمستحقات -------------------------
+    match /months/{docId} {
+      allow read:   if signedIn();
+      allow create: if approveWrite();
+      allow update: if approveWrite() || moneyWrite();
+      allow delete: if false;
+    }
+
+    match /monthlyCharges/{docId} {
+      allow read:   if signedIn();
+      allow create: if approveWrite();
+      allow update: if moneyWrite() || isBoard();
+      allow delete: if false;
+    }
+
+    // --------------------- الدفعات والتخصيصات والإيصالات -----------------
+    match /payments/{docId}           { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+    match /paymentAllocations/{docId} { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+    match /receipts/{docId}           { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+    match /receiptItems/{docId}       { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+
+    // ------------------------- المصروفات والصندوق ------------------------
+    match /expenses/{docId}         { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+    match /fundTransactions/{docId} { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+
+    // ------------------------ الصيانة والمشروعات -------------------------
+    match /maintenanceProjects/{docId}    { allow read: if signedIn(); allow create, update: if approveWrite(); allow delete: if false; }
+    match /maintenanceAllocations/{docId} { allow read: if signedIn(); allow create, update: if moneyWrite() || isBoard(); allow delete: if false; }
+    match /elevatorMaintenance/{docId}    { allow read: if signedIn(); allow create, update: if approveWrite(); allow delete: if false; }
+    match /deferredDebts/{docId}          { allow read: if signedIn(); allow create, update: if moneyWrite() || isBoard(); allow delete: if false; }
+
+    // ------------------------------ العدادات -----------------------------
+    match /counters/{docId} { allow read: if signedIn(); allow create, update: if moneyWrite(); allow delete: if false; }
+
+    // أي مسار آخر: ممنوع
+    match /{document=**} { allow read, write: if false; }
+  }
+}
