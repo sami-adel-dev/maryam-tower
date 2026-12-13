@@ -6,6 +6,7 @@ import { getStore } from '../database/store.js';
 import { COLLECTIONS as C } from '../config/config.js';
 import * as F from './finance.service.js';
 import { unitLabel } from './units.service.js';
+import { compareUnits, sortUnits } from '../utils/units-order.js';
 import { parseMonthKey, monthLabel, monthsOfYear, currentMonthKey } from '../utils/date.js';
 
 /** تحميل لقطة كاملة من البيانات (حجم العقار صغير: عشرات الوحدات) */
@@ -61,7 +62,7 @@ function allocDate(alloc, payMap) {
  */
 export function computeCollectionRows(key, snap) {
   const payMap = activePaymentMap(snap);
-  const units = snap.units.filter((u) => !u.archived);
+  const units = sortUnits(snap.units.filter((u) => !u.archived));
   const start = monthStart(key);
   const end = lastDayOfMonth(key);
 
@@ -308,8 +309,7 @@ export function computeMonthlyReport(key, snap) {
 export function computeAnnualReport(year, snap) {
   const months = monthsOfYear(year);
   const payMap = activePaymentMap(snap);
-  const units = snap.units.filter((u) => !u.archived)
-    .sort((a, b) => (a.floor - b.floor) || String(a.unitNo).localeCompare(String(b.unitNo)));
+  const units = sortUnits(snap.units.filter((u) => !u.archived));
 
   const paidByUnitMonth = new Map();
   snap.allocations.forEach((a) => {
@@ -361,7 +361,8 @@ export function computeDebts(snap) {
       monthsLate: charges.filter((c) => c.feeP - c.paidP - (c.exemptP || 0) > 0).length
     };
   });
-  return rows.sort((a, b) => b.totalWithDeferredP - a.totalWithDeferredP);
+  // الترتيب الافتراضي: الدور ثم رقم الشقة (نفس ترتيب بقية الشاشات)
+  return rows.sort((a, b) => compareUnits(a.unit, b.unit));
 }
 
 /* --------------------------- فحص سلامة الأرصدة -------------------------- */

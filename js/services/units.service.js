@@ -10,6 +10,7 @@ import { computeUnitFee } from './fee.service.js';
 import { getSettings } from './settings.service.js';
 import { logAudit } from './audit.service.js';
 import { requirePermission } from './auth.service.js';
+import { compareUnits } from '../utils/units-order.js';
 
 export function unitLabel(unit) {
   if (!unit) return '-';
@@ -26,7 +27,7 @@ export function residentNameOf(unit) {
 export async function listUnits({ includeArchived = false } = {}) {
   const rows = await getStore().list(C.units);
   const filtered = includeArchived ? rows : rows.filter((u) => !u.archived);
-  return filtered.sort((a, b) => (Number(a.floor) - Number(b.floor)) || String(a.unitNo).localeCompare(String(b.unitNo)) || String(a.side).localeCompare(String(b.side)));
+  return filtered.sort(compareUnits);
 }
 
 export function validateUnit(unit) {

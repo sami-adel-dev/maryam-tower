@@ -9,9 +9,14 @@ import { fmtDate, monthLabel } from '../utils/date.js';
 import { can } from '../services/auth.service.js';
 import { exportRows } from '../utils/excel.js';
 
+let sortMode = 'floor';   // الترتيب الافتراضي: الدور ثم الشقة — ويمكن الترتيب بالمبلغ
+
 export default async function debtsModule(view) {
   const snap = await loadSnapshot();
-  const rows = computeDebts(snap);
+  const baseRows = computeDebts(snap);
+  const rows = sortMode === 'amount'
+    ? [...baseRows].sort((a, b) => b.totalWithDeferredP - a.totalWithDeferredP)
+    : baseRows;
   const totals = rows.reduce((a, r) => ({
     due: a.due + r.totalDueP, deferred: a.deferred + r.deferredP
   }), { due: 0, deferred: 0 });
@@ -27,12 +32,12 @@ export default async function debtsModule(view) {
       actions: '<button class="btn btn-sm btn-outline-primary" id="btnExportDebts"><i class="bi bi-download"></i> تصدير</button>',
       body: table({
         columns: [
-          { label: 'الشقة', render: (r) => `<strong>${esc(r.unitNo)}</strong>` },
+          { label: '<button class="btn-icon" data-sort="floor" title="ترتيب بالدور والشقة">الشقة ↕</button>', render: (r) => `<strong>${esc(r.unitNo)}</strong>` },
           { label: 'الساكن', render: (r) => esc(r.residentName || '-') },
           { label: 'اشتراكات متأخرة', className: 'num', render: (r) => fmt(r.monthlyDueP, { decimals: 0 }) },
           { label: 'مديونية صيانة', className: 'num', render: (r) => fmt(r.maintDueP, { decimals: 0 }) },
           { label: 'ديون مستحقة', className: 'num', render: (r) => fmt(r.dueDebtsP, { decimals: 0 }) },
-          { label: 'الإجمالي المستحق', className: 'num', render: (r) => `<span class="amount-neg">${fmt(r.totalDueP, { decimals: 0 })}</span>` },
+          { label: '<button class="btn-icon" data-sort="amount" title="ترتيب بالمبلغ">الإجمالي المستحق ↕</button>', className: 'num', render: (r) => `<span class="amount-neg">${fmt(r.totalDueP, { decimals: 0 })}</span>` },
           { label: 'مؤجل', className: 'num', render: (r) => fmt(r.deferredP, { decimals: 0 }) },
           { label: 'شهور متأخرة', className: 'num', render: (r) => esc(r.monthsLate) },
           { label: '', render: (r) => `<button class="btn-icon" data-details="${r.unit.id}" title="التفاصيل"><i class="bi bi-eye"></i></button>` }
@@ -61,6 +66,11 @@ export default async function debtsModule(view) {
     { label: 'اشتراكات', value: (r) => r.monthlyDueP / 100 }, { label: 'صيانة', value: (r) => r.maintDueP / 100 },
     { label: 'الإجمالي', value: (r) => r.totalDueP / 100 }, { label: 'مؤجل', value: (r) => r.deferredP / 100 }
   ], 'المديونيات.xlsx', 'المديونيات'));
+
+  view.addEventListener('click', (ev) => {
+    const sortBtn = ev.target.closest('[data-sort]');
+    if (sortBtn) { sortMode = sortBtn.dataset.sort; debtsModule(view); }
+  });
 
   view.addEventListener('click', async (ev) => {
     const act = ev.target.closest('[data-activate]');
