@@ -5,7 +5,7 @@ import { initFirebase, getPersistenceMode } from './database/firebase.js';
 import { getAuthInstance, onAuthStateChanged, getAuthApi } from './database/firebase.js';
 import {
   bindAuth, loadProfile, signIn, signUp, signOut, sendPasswordReset,
-  createFirstAdmin, getCurrentUser, can, ensureRoles
+  createFirstAdmin, tryBootstrapAdmin, getCurrentUser, can, ensureRoles
 } from './services/auth.service.js';
 import { getSettings, saveSettings, clearSettingsCache } from './services/settings.service.js';
 import { APP_VERSION, NAV_ITEMS, MONTH_NAMES_AR } from './config/config.js';
@@ -67,11 +67,22 @@ async function handleAuthChange(user) {
   try {
     profile = await loadProfile(user.uid, user.email);
   } catch (e) {
-    showAuthGate('profile-error', { message: e.message });
+    showAuthGate('profile-error', { message: e.message, uid: user.uid, email: user.email });
     return;
   }
-  if (!profile || !profile.hasProfile || !profile.active) {
-    showAuthGate('no-role', { email: user.email, uid: user.uid });
+
+  // إصلاح ذاتي: حساب Auth بلا مستند صلاحيات + بريد مطابق لبريد المدير الأول
+  if (!profile || !profile.hasProfile) {
+    const healed = await tryBootstrapAdmin(user);
+    if (healed.profile && healed.profile.hasProfile) {
+      profile = healed.profile;
+    } else {
+      showAuthGate('no-role', { email: user.email, uid: user.uid, reason: healed.reason });
+      return;
+    }
+  }
+  if (!profile.active) {
+    showAuthGate('no-role', { email: user.email, uid: user.uid, reason: 'INACTIVE' });
     return;
   }
   state.user = profile;
@@ -166,13 +177,22 @@ function showAuthGate(mode, ctx = {}) {
   }
 
   if (mode === 'no-role') {
+    const hints = {
+      NO_BOOTSTRAP: 'لا يوجد مستند <code>config/bootstrap</code> بالحقل <code>adminEmail</code> في Firestore. أنشئه ببريدك ثم أعد المحاولة.',
+      EMAIL_MISMATCH: 'بريد هذا الحساب لا يطابق <code>config/bootstrap.adminEmail</code>. صحّح البريد في المستند أو استخدم الحساب المطابق.',
+      RULES_BLOCK_READ: 'قواعد Firestore تمنع قراءة <code>config/bootstrap</code>. انشر ملف <code>firestore.rules</code> من المشروع.',
+      RULES_BLOCK_WRITE: 'قواعد Firestore رفضت إنشاء مستند الصلاحيات. تأكد من نشر <code>firestore.rules</code> ومن تطابق البريد.',
+      INACTIVE: 'هذا الحساب معطّل. فعّله من مجموعة <code>users</code>.',
+      FAILED: 'تعذّر إنشاء مستند الصلاحيات. راجع قواعد Firestore.'
+    };
     card.innerHTML = `
       <h2>الحساب بدون دور</h2>
       <p class="sub">${esc(ctx.email || '')}</p>
       <p>تم تسجيل الدخول، لكن لا يوجد مستند صلاحيات لهذا الحساب في مجموعة <code>users</code>.</p>
+      ${ctx.reason ? `<div class="warn-box mb-3">${hints[ctx.reason] || esc(ctx.reason)}</div>` : ''}
       <div class="hint-box mb-3">UID: <code>${esc(ctx.uid || '')}</code></div>
       <button class="btn btn-primary w-100" id="btnBecomeAdmin">تعيين دور «مدير النظام» لهذا الحساب</button>
-      <p class="help-text mt-2">يعمل فقط إذا كان بريدك مطابقاً لـ <code>config/bootstrap.adminEmail</code>.</p>
+      <p class="help-text mt-2">يعمل فقط إذا كان بريدك مطابقاً لـ <code>config/bootstrap.adminEmail</code> وكانت القواعد منشورة.</p>
       <button class="btn btn-link btn-sm w-100 mt-2" id="btnLogout2">خروج</button>`;
     qs('#btnLogout2').addEventListener('click', () => signOut());
     qs('#btnBecomeAdmin').addEventListener('click', async () => {
@@ -188,7 +208,11 @@ function showAuthGate(mode, ctx = {}) {
   if (mode === 'profile-error') {
     card.innerHTML = `<h2>تعذّر تحميل الصلاحيات</h2>
       <p class="sub">${esc(ctx.message || '')}</p>
-      <button class="btn btn-primary w-100" id="btnRetry">إعادة المحاولة</button>`;
+      <div class="warn-box mb-3">أشهر سببين: قواعد Firestore غير منشورة بعد، أو حسابك بلا مستند في <code>users</code>.
+        <br>UID: <code>${esc(ctx.uid || '')}</code></div>
+      <button class="btn btn-primary w-100" id="btnRetry">إعادة المحاولة</button>
+      <button class="btn btn-link btn-sm w-100 mt-2" id="btnLogout3">خروج</button>`;
+    qs('#btnLogout3').addEventListener('click', () => signOut());
     qs('#btnRetry').addEventListener('click', () => location.reload());
   }
 }

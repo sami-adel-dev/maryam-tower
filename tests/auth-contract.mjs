@@ -68,5 +68,33 @@ ok('updateProfile يستخدم (user, data)', calls.some((c) => c[0] === 'update
 ok('sendPasswordResetEmail يستخدم (auth, email)', calls.some((c) => c[0] === 'reset' && c[1] === fakeAuth));
 ok('signOut يستخدم (auth)', calls.some((c) => c[0] === 'signOut' && c[1] === fakeAuth));
 
+
+/* 5) الإصلاح الذاتي للحساب الناقص */
+import { tryBootstrapAdmin } from '../js/services/auth.service.js';
+const { ensureRoles } = await import('../js/services/auth.service.js');
+
+// أ) بريد مطابق → يُنشأ مستند المدير
+let fs1 = createFakeStore();
+setStore(fs1);
+await fs1.set('config', 'bootstrap', { adminEmail: 'Admin@Example.com' });
+const r1 = await tryBootstrapAdmin({ uid: 'uid-1', email: 'admin@example.com', displayName: 'سامي' });
+ok('إصلاح ذاتي: البريد المطابق يُنشئ المدير', r1.reason === 'CREATED' && r1.profile && r1.profile.roleId === 'admin');
+const doc1 = await fs1.get('users', 'uid-1');
+ok('مستند users يحمل دور admin', !!doc1 && doc1.roleId === 'admin' && doc1.email === 'admin@example.com');
+ok('الأدوار أُنشئت تلقائياً', (await fs1.list('roles')).length >= 4);
+
+// ب) بريد مختلف → لا إنشاء
+let fs2 = createFakeStore();
+setStore(fs2);
+await fs2.set('config', 'bootstrap', { adminEmail: 'admin@example.com' });
+const r2 = await tryBootstrapAdmin({ uid: 'uid-2', email: 'other@example.com' });
+ok('بريد غير مطابق: لا يُنشأ شيء', r2.reason === 'EMAIL_MISMATCH' && (await fs2.get('users', 'uid-2')) === null);
+
+// ج) لا يوجد bootstrap → سبب واضح
+let fs3 = createFakeStore();
+setStore(fs3);
+const r3 = await tryBootstrapAdmin({ uid: 'uid-3', email: 'admin@example.com' });
+ok('بدون bootstrap: سبب NO_BOOTSTRAP', r3.reason === 'NO_BOOTSTRAP' && (await fs3.get('users', 'uid-3')) === null);
+
 console.log(`\nالنتيجة: ${pass} ناجح، ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

@@ -110,6 +110,34 @@ export async function sendPasswordReset(email) {
  * يُنشئ مستند users/{uid} لأول مدير.
  * مسموح في القواعد فقط إذا كان بريد المستخدم = config/bootstrap.adminEmail
  */
+/**
+ * إصلاح ذاتي للحساب الناقص: إذا كان المستخدم مسجّلاً في Firebase Auth وليس له
+ * مستند users/{uid}، وبريده مطابق لـ config/bootstrap.adminEmail، يُنشأ مستند
+ * المدير تلقائياً. يمنع الحالة المعلّقة (حساب بلا صلاحيات).
+ * @returns {Promise<{profile:object|null, reason:string}>}
+ */
+export async function tryBootstrapAdmin(user) {
+  if (!user || !user.uid) return { profile: null, reason: 'NO_USER' };
+  const store = getStore();
+  let bootstrap = null;
+  try {
+    bootstrap = await store.get('config', 'bootstrap');
+  } catch (e) {
+    return { profile: null, reason: 'RULES_BLOCK_READ' };
+  }
+  const adminEmail = bootstrap && bootstrap.adminEmail ? String(bootstrap.adminEmail).toLowerCase() : '';
+  if (!adminEmail) return { profile: null, reason: 'NO_BOOTSTRAP' };
+  if (adminEmail !== String(user.email || '').toLowerCase()) return { profile: null, reason: 'EMAIL_MISMATCH' };
+  try {
+    await createFirstAdmin(user.uid, user.email, user.displayName || user.email);
+    await ensureRoles();
+  } catch (e) {
+    return { profile: null, reason: 'RULES_BLOCK_WRITE' };
+  }
+  const profile = await loadProfile(user.uid, user.email);
+  return { profile, reason: profile && profile.hasProfile ? 'CREATED' : 'FAILED' };
+}
+
 export async function createFirstAdmin(uid, email, name) {
   const doc = {
     id: uid, uid, email, name: name || email, roleId: 'admin',
