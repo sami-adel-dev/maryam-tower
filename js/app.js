@@ -357,8 +357,28 @@ function bindOnlineBadge() {
 
 function ensureServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch((e) => console.warn('SW:', e.message));
+  window.addEventListener('load', async () => {
+    try {
+      // updateViaCache: none يضمن جلب ملف الـ SW نفسه من الشبكة دائماً
+      const reg = await navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' });
+      await reg.update().catch(() => {});
+      // عند توفّر إصدار جديد: تفعيله فوراً وإعادة تحميل الصفحة مرة واحدة
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            sw.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    } catch (e) { console.warn('SW:', e.message); }
+  });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
   });
 }
 

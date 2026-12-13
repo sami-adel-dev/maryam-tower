@@ -1,7 +1,7 @@
 /* =========================================================================
  *  Service Worker — يعمل تحت أي مسار (GitHub Pages subpath) لأن كل المسارات نسبية
  * ========================================================================= */
-const CACHE = 'bmas-v1.1.0';
+const CACHE = 'bmas-v1.2.0';
 const ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,10 @@ self.addEventListener('install', (event) => {
       console.warn('تعذّر تخزين بعض الملفات:', e.message);
     })).then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
